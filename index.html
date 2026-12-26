@@ -1,1 +1,1336 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>شجره‌نامه خانوادگی</title>
 
+  <!-- فونت فارسی وزیرمتن -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-pure: #000000;
+      --bg-card: #0c0d12;
+      --gold-1: #d4af37;
+      --gold-2: #f3e5ab;
+      --border-gold: rgba(212, 175, 55, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-pure);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(15, 118, 110, 0.1), transparent 42%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050507;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.45);
+      border-radius: 999px;
+    }
+
+    .panel-eslimi {
+      background: rgba(12, 13, 18, 0.96);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 55%, #b8860b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #ecd074 0%, #c89d22 100%);
+      color: #09090b;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.25);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-gold:active { transform: scale(0.97); }
+
+    .btn-outline-gold {
+      background: rgba(212, 175, 55, 0.08);
+      color: #f3e5ab;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      transition: all 0.15s ease;
+    }
+    .btn-outline-gold:hover {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: rgba(243, 229, 171, 0.75);
+    }
+    .btn-outline-gold:active { transform: scale(0.97); }
+
+    .eslimi-corner {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .eslimi-tr { top: 6px; right: 6px; }
+    .eslimi-tl { top: 6px; left: 6px; transform: scaleX(-1); }
+    .eslimi-br { bottom: 6px; right: 6px; transform: scaleY(-1); }
+    .eslimi-bl { bottom: 6px; left: 6px; transform: scale(-1, -1); }
+
+    input[type="text"], select {
+      background: #050608;
+      border: 1.5px solid rgba(212, 175, 55, 0.38);
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: #f3e5ab;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    }
+
+    /* بوم درخت بصری تعاملی روی صفحه */
+    .tree-viewport {
+      overflow: auto;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.06), transparent 60%),
+        #050508;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 20px;
+      min-height: 360px;
+      max-height: 70vh;
+    }
+
+    .tree-scale-stage {
+      transform-origin: top center;
+      transition: transform 0.18s ease;
+      display: inline-block;
+      padding: 28px 24px 40px;
+      min-width: 100%;
+    }
+
+    /* گره درختی عمودی */
+    .family-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* ردیف زوج (فرد اصلی + پیوند اسلیمی + همسر) */
+    .couple-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .person-card {
+      width: 210px;
+      background: linear-gradient(180deg, #13141c 0%, #0b0c10 100%);
+      border: 1.8px solid rgba(212, 175, 55, 0.55);
+      border-radius: 16px;
+      padding: 12px 10px 10px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .person-card.spouse-card {
+      border-color: rgba(243, 229, 171, 0.48);
+      background: linear-gradient(180deg, #17151f 0%, #0e0d14 100%);
+    }
+
+    .person-card.gen-1 {
+      border-width: 2.4px;
+      border-color: #f3e5ab;
+    }
+
+    /* گره و خط اسلیمی بین زن و شوهر */
+    .marriage-connector {
+      width: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .marriage-connector::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2.5px;
+      background: linear-gradient(90deg, #d4af37, #f3e5ab, #d4af37);
+      transform: translateY(-50%);
+    }
+
+    .marriage-knot {
+      width: 18px;
+      height: 18px;
+      background: #1a1509;
+      border: 2px solid #f3e5ab;
+      transform: rotate(45deg);
+      z-index: 2;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+    }
+
+    /* خط عمودی از مرکز پیوند زوجین به فرزندان */
+    .stem-down {
+      width: 2.5px;
+      height: 28px;
+      background: #d4af37;
+      margin: 0 auto;
+    }
+
+    .children-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      position: relative;
+      padding-top: 26px;
+      gap: 20px;
+    }
+
+    .child-branch {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* خطوط افقی و عمودی اتصال فرزندان */
+    .child-branch::before {
+      content: '';
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      width: 2.5px;
+      height: 26px;
+      background: #d4af37;
+      transform: translateX(-50%);
+    }
+
+    .child-branch::after {
+      content: '';
+      position: absolute;
+      top: -26px;
+      height: 2.5px;
+      background: #d4af37;
+      left: -10px;
+      right: -10px;
+    }
+
+    /* تنظیم لبه راست و چپ ردیف فرزندان */
+    .children-row > .child-branch:first-child::after {
+      left: -10px;
+      right: 50%;
+    }
+    .children-row > .child-branch:last-child::after {
+      left: 50%;
+      right: -10px;
+    }
+    .children-row > .child-branch:only-child::after {
+      display: none;
+    }
+
+    .modal-backdrop {
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="pb-12">
+
+  <!-- هدر ساده با راهنمای ۳ خطی -->
+  <header class="max-w-6xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+    <div class="panel-eslimi rounded-3xl p-5 sm:p-6 text-center relative overflow-hidden">
+      <!-- گوشه‌های اسلیمی -->
+      <svg class="eslimi-corner eslimi-tr" viewBox="0 0 60 60" fill="none">
+        <path d="M58 2H18C9 2 2 9 2 18V58" stroke="#d4af37" stroke-width="2"/>
+        <path d="M52 8H20C13 8 8 13 8 20V52" stroke="#f3e5ab" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle cx="14" cy="14" r="3" fill="#d4af37"/>
+      </svg>
+      <svg class="eslimi-corner eslimi-tl" viewBox="0 0 60 60" fill="none">
+        <path d="M58 2H18C9 2 2 9 2 18V58" stroke="#d4af37" stroke-width="2"/>
+        <path d="M52 8H20C13 8 8 13 8 20V52" stroke="#f3e5ab" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle cx="14" cy="14" r="3" fill="#d4af37"/>
+      </svg>
+      <svg class="eslimi-corner eslimi-br" viewBox="0 0 60 60" fill="none">
+        <path d="M58 2H18C9 2 2 9 2 18V58" stroke="#d4af37" stroke-width="2"/>
+        <path d="M52 8H20C13 8 8 13 8 20V52" stroke="#f3e5ab" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle cx="14" cy="14" r="3" fill="#d4af37"/>
+      </svg>
+      <svg class="eslimi-corner eslimi-bl" viewBox="0 0 60 60" fill="none">
+        <path d="M58 2H18C9 2 2 9 2 18V58" stroke="#d4af37" stroke-width="2"/>
+        <path d="M52 8H20C13 8 8 13 8 20V52" stroke="#f3e5ab" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle cx="14" cy="14" r="3" fill="#d4af37"/>
+      </svg>
+
+      <h1 class="text-2xl sm:text-4xl font-extrabold gold-text mb-3">
+        شجره‌نامه خانوادگی
+      </h1>
+
+      <!-- راهنمای خیلی ساده ۳ خطی -->
+      <div class="max-w-2xl mx-auto text-xs sm:text-sm text-slate-200 leading-7 space-y-0.5 mb-4">
+        <p>۱. روی دکمه <strong class="text-amber-300">«ویرایش»</strong> بزنید تا نام و شرح کوتاه هر نفر را بنویسید.</p>
+        <p>۲. با دکمه <strong class="text-pink-300">«+ همسر»</strong> همسر او در کنارش قرار می‌گیرد و فرزندان از وسط هر دو منشعب می‌شوند.</p>
+        <p>۳. روی هر فرزند (پسر یا دختر) هم می‌توانید <strong class="text-emerald-300">«+ فرزند»</strong> و <strong class="text-pink-300">«+ همسر»</strong> بزنید و تا ۱۰ نسل ادامه دهید.</p>
+      </div>
+
+      <!-- کادر عنوان شجره‌نامه (کاملاً خالی و بدون placeholder) -->
+      <div class="max-w-md mx-auto">
+        <label for="poster-title" class="block text-xs sm:text-sm text-amber-200 font-semibold mb-1.5">
+          عنوان بالای شجره‌نامه
+        </label>
+        <input id="poster-title" type="text" class="w-full rounded-xl px-4 py-2.5 text-center text-base font-bold" />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 mt-4 space-y-4">
+    <!-- نوار ابزار ساده: انتخاب تم، زوم، خروجی PNG و SVG -->
+    <section class="panel-eslimi rounded-3xl p-4 sm:p-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end">
+        <div class="lg:col-span-4">
+          <label for="poster-theme" class="block text-xs sm:text-sm text-amber-200 font-semibold mb-1.5">
+            تم رنگی اسلیمی برای خروجی
+          </label>
+          <select id="poster-theme" class="w-full rounded-xl px-4 py-2.5 text-sm sm:text-base cursor-pointer">
+            <option value="royal">مشکی و طلایی سلطنتی</option>
+            <option value="azure">سرمه‌ای لاجوردی و طلایی</option>
+            <option value="cream">کرم سنتی و فیروزه‌ای (مناسب چاپ)</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col sm:flex-row gap-2.5">
+          <button id="btn-export-png"
+                  class="flex-1 btn-gold rounded-xl py-3 px-4 text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+            <span>🖼️</span>
+            <span>دریافت عکس شجره‌نامه (PNG)</span>
+          </button>
+          <button id="btn-export-svg"
+                  class="btn-outline-gold rounded-xl py-3 px-4 text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <span>🎨</span>
+            <span>فایل برداری (SVG)</span>
+          </button>
+        </div>
+
+        <div class="lg:col-span-3 flex items-center justify-between lg:justify-end gap-2">
+          <button id="btn-zoom-out" class="btn-outline-gold rounded-xl px-3 py-2 text-sm cursor-pointer" title="کوچک‌نمایی">－</button>
+          <span id="zoom-label" class="text-xs text-amber-200 font-bold min-w-[44px] text-center">۱۰۰٪</span>
+          <button id="btn-zoom-in" class="btn-outline-gold rounded-xl px-3 py-2 text-sm cursor-pointer" title="بزرگ‌نمایی">＋</button>
+          <button id="btn-reset-all"
+                  class="rounded-xl px-3 py-2 text-xs bg-red-950/70 border border-red-500/40 text-red-200 hover:bg-red-900/70 cursor-pointer">
+            پاک کردن همه
+          </button>
+        </div>
+      </div>
+
+      <!-- آمار کوتاه -->
+      <div class="mt-3.5 pt-3 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+        <div class="flex flex-wrap gap-3">
+          <span>تعداد کل افراد: <strong id="stat-total" class="text-amber-300">۱</strong></span>
+          <span>تعداد نسل‌ها: <strong id="stat-depth" class="text-amber-300">۱</strong> از ۱۰</span>
+        </div>
+        <span class="text-slate-400">ذخیره خودکار در مرورگر فعال است</span>
+      </div>
+    </section>
+
+    <!-- بخش نمایش بصری درخت با پیوند همسران -->
+    <section class="panel-eslimi rounded-3xl p-3 sm:p-4">
+      <div class="tree-viewport" id="tree-viewport">
+        <div class="tree-scale-stage" id="tree-scale-stage">
+          <div id="visual-tree-root" class="flex justify-center"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- پنجره مودال ساده و بزرگ برای افزودن/ویرایش فرد -->
+  <div id="person-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="panel-eslimi rounded-3xl w-full max-w-md p-6 border border-amber-400/50">
+      <h3 id="modal-heading" class="text-xl font-bold gold-text text-center mb-5">ویرایش مشخصات</h3>
+
+      <div class="space-y-4">
+        <div>
+          <label for="input-name" class="block text-sm text-amber-200 font-semibold mb-1.5">
+            نام و نام خانوادگی
+          </label>
+          <input id="input-name" type="text" class="w-full rounded-xl px-4 py-3 text-base font-semibold" />
+        </div>
+
+        <div>
+          <label for="input-note" class="block text-sm text-slate-200 font-medium mb-1.5">
+            شرح یک خطی (اختیاری)
+          </label>
+          <input id="input-note" type="text" class="w-full rounded-xl px-4 py-3 text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mt-6">
+        <button id="modal-save" class="btn-gold rounded-xl py-3 text-base cursor-pointer">
+          ذخیره
+        </button>
+        <button id="modal-cancel" class="btn-outline-gold rounded-xl py-3 text-base cursor-pointer">
+          انصراف
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- پنجره مودال پیش‌نمایش و دانلود عکس -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-2 sm:p-5">
+    <div class="panel-eslimi rounded-3xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden border border-amber-400/50">
+      <div class="flex items-center justify-between p-4 border-b border-amber-500/20">
+        <h3 class="text-base sm:text-xl font-bold gold-text">پیش‌نمایش خروجی شجره‌نامه</h3>
+        <button id="btn-close-export"
+                class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-auto p-3 sm:p-5 bg-black/80 flex items-center justify-center min-h-[260px]">
+        <div class="rounded-2xl overflow-hidden shadow-2xl border border-amber-500/30 max-w-full">
+          <canvas id="export-canvas" class="max-w-full h-auto block"></canvas>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-amber-500/20 bg-black/60 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <span class="text-xs sm:text-sm text-slate-300">
+          تصویر با کیفیت بالا و کادر اسلیمی آماده دانلود و چاپ است.
+        </span>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="btn-download-png-confirm" class="btn-gold rounded-xl px-5 py-3 text-sm sm:text-base cursor-pointer">
+            دانلود عکس PNG
+          </button>
+          <button id="btn-download-svg-confirm" class="btn-outline-gold rounded-xl px-4 py-3 text-sm cursor-pointer">
+            دانلود فایل SVG
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- پنجره تایید حذف -->
+  <div id="confirm-modal" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="panel-eslimi rounded-2xl w-full max-w-sm p-6 border border-amber-400/45 text-center">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h4 id="confirm-title" class="text-lg font-bold text-amber-200 mb-2">تایید حذف</h4>
+      <p id="confirm-desc" class="text-sm text-slate-200 leading-relaxed mb-5"></p>
+      <div class="flex gap-3 justify-center">
+        <button id="confirm-ok" class="bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl px-5 py-2.5 text-sm cursor-pointer">بله، حذف شود</button>
+        <button id="confirm-cancel" class="btn-outline-gold rounded-xl px-5 py-2.5 text-sm cursor-pointer">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- پیام کوتاه -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 -translate-y-2">
+    <div id="toast-inner" class="px-5 py-2.5 rounded-2xl text-sm font-medium shadow-2xl border border-amber-400/45 bg-slate-900/95 text-amber-100">
+      انجام شد
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * ذخیره خودکار بی‌صدا در localStorage (بدون دکمه پشتیبان‌گیری JSON)
+     *************************************************************************/
+    const STORAGE_KEY = 'shajarenameh_spouse_v3';
+    const MAX_GENERATIONS = 10;
+
+    let appState = {
+      title: '',
+      theme: 'royal',
+      root: null
+    };
+
+    let currentZoom = 1;
+
+    function genId() {
+      return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    // شروع کاملاً خالی و تمیز بدون هیچ نام فرضی
+    function createEmptyPerson() {
+      return {
+        id: genId(),
+        name: '',
+        note: '',
+        spouse: null,   // { name: '', note: '' } یا null
+        children: []    // آرایه‌ای از فرزندان با همین ساختار
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.root) {
+            appState = {
+              title: typeof parsed.title === 'string' ? parsed.title : '',
+              theme: parsed.theme || 'royal',
+              root: parsed.root
+            };
+            return;
+          }
+        }
+      } catch (e) {}
+      appState.root = createEmptyPerson();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function toFaNum(num) {
+      return String(num).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-inner').textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // پنجره تایید حذف
+    let confirmCallback = null;
+    function openConfirm(title, desc, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      confirmCallback = onOk;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    document.getElementById('confirm-cancel').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    });
+    document.getElementById('confirm-ok').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    });
+
+    // پنجره مودال افزودن / ویرایش فرد یا همسر
+    let modalSaveHandler = null;
+    function openPersonModal(heading, initialName, initialNote, onSave) {
+      document.getElementById('modal-heading').textContent = heading;
+      const nameInput = document.getElementById('input-name');
+      const noteInput = document.getElementById('input-note');
+      nameInput.value = initialName || '';
+      noteInput.value = initialNote || '';
+      modalSaveHandler = onSave;
+      document.getElementById('person-modal').classList.remove('hidden');
+      setTimeout(() => nameInput.focus(), 60);
+    }
+
+    function closePersonModal() {
+      document.getElementById('person-modal').classList.add('hidden');
+      modalSaveHandler = null;
+    }
+
+    document.getElementById('modal-cancel').addEventListener('click', closePersonModal);
+    document.getElementById('modal-save').addEventListener('click', () => {
+      const name = document.getElementById('input-name').value.trim();
+      const note = document.getElementById('input-note').value.trim();
+      if (typeof modalSaveHandler === 'function') {
+        modalSaveHandler(name, note);
+      }
+      closePersonModal();
+    });
+
+    // جستجو و حذف در درخت
+    function deleteNodeById(parent, id) {
+      if (!parent || !parent.children) return false;
+      const idx = parent.children.findIndex(c => c.id === id);
+      if (idx !== -1) {
+        parent.children.splice(idx, 1);
+        return true;
+      }
+      for (const child of parent.children) {
+        if (deleteNodeById(child, id)) return true;
+      }
+      return false;
+    }
+
+    function getTreeStats(node, depth = 1) {
+      if (!node) return { count: 0, maxDepth: 0 };
+      let count = 1 + (node.spouse ? 1 : 0);
+      let maxDepth = depth;
+      if (node.children) {
+        for (const child of node.children) {
+          const sub = getTreeStats(child, depth + 1);
+          count += sub.count;
+          if (sub.maxDepth > maxDepth) maxDepth = sub.maxDepth;
+        }
+      }
+      return { count, maxDepth };
+    }
+
+    /*************************************************************************
+     * رسم درخت بصری تعاملی روی صفحه با کارت همسر و دکمه‌های بزرگ و واضح
+     *************************************************************************/
+    function renderVisualTree() {
+      const rootEl = document.getElementById('visual-tree-root');
+      rootEl.innerHTML = '';
+
+      const stats = getTreeStats(appState.root);
+      document.getElementById('stat-total').textContent = toFaNum(stats.count);
+      document.getElementById('stat-depth').textContent = toFaNum(stats.maxDepth);
+
+      rootEl.appendChild(buildVisualNode(appState.root, 1, true));
+    }
+
+    function createActionButton(text, colorClass, onClick) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition active:scale-95 cursor-pointer ${colorClass}`;
+      btn.textContent = text;
+      btn.addEventListener('click', onClick);
+      return btn;
+    }
+
+    function buildVisualNode(node, generation, isRoot = false) {
+      const nodeWrap = document.createElement('div');
+      nodeWrap.className = 'family-node';
+
+      // ردیف زوج (فرد اصلی + همسر در کنار هم)
+      const coupleRow = document.createElement('div');
+      coupleRow.className = 'couple-row';
+
+      // کارت فرد اصلی
+      const mainCard = document.createElement('div');
+      mainCard.className = `person-card ${generation === 1 ? 'gen-1' : ''}`;
+
+      const genBadge = document.createElement('div');
+      genBadge.className = 'inline-block mx-auto mb-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40';
+      genBadge.textContent = `نسل ${toFaNum(generation)}`;
+      mainCard.appendChild(genBadge);
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'text-sm font-extrabold text-white min-h-[22px] leading-snug break-words';
+      nameEl.textContent = node.name || '—';
+      mainCard.appendChild(nameEl);
+
+      const noteEl = document.createElement('div');
+      noteEl.className = 'text-[11px] text-amber-100/75 mt-1 min-h-[16px] leading-relaxed break-words';
+      noteEl.textContent = node.note || '';
+      mainCard.appendChild(noteEl);
+
+      // دکمه‌های بزرگ و واضح زیر هر فرد
+      const actions = document.createElement('div');
+      actions.className = 'grid grid-cols-2 gap-1.5 mt-3 pt-2.5 border-t border-amber-500/20';
+
+      actions.appendChild(
+        createActionButton('ویرایش', 'bg-sky-700/85 hover:bg-sky-600 text-white', () => {
+          openPersonModal(`ویرایش نام (نسل ${toFaNum(generation)})`, node.name, node.note, (newName, newNote) => {
+            node.name = newName;
+            node.note = newNote;
+            saveState();
+            renderVisualTree();
+            showToast('ذخیره شد');
+          });
+        })
+      );
+
+      if (!node.spouse) {
+        actions.appendChild(
+          createActionButton('+ همسر', 'bg-pink-700/85 hover:bg-pink-600 text-white', () => {
+            openPersonModal('افزودن همسر', '', '', (sName, sNote) => {
+              node.spouse = { name: sName, note: sNote };
+              saveState();
+              renderVisualTree();
+              showToast('همسر اضافه شد');
+            });
+          })
+        );
+      } else {
+        actions.appendChild(
+          createActionButton('ویرایش همسر', 'bg-pink-800/75 hover:bg-pink-700 text-pink-100', () => {
+            openPersonModal('ویرایش مشخصات همسر', node.spouse.name, node.spouse.note, (sName, sNote) => {
+              node.spouse.name = sName;
+              node.spouse.note = sNote;
+              saveState();
+              renderVisualTree();
+              showToast('اطلاعات همسر ذخیره شد');
+            });
+          })
+        );
+      }
+
+      if (generation < MAX_GENERATIONS) {
+        actions.appendChild(
+          createActionButton('+ فرزند', 'bg-emerald-700/90 hover:bg-emerald-600 text-white', () => {
+            openPersonModal(`افزودن فرزند (نسل ${toFaNum(generation + 1)})`, '', '', (cName, cNote) => {
+              if (!node.children) node.children = [];
+              const child = createEmptyPerson();
+              child.name = cName;
+              child.note = cNote;
+              node.children.push(child);
+              saveState();
+              renderVisualTree();
+              showToast('فرزند اضافه شد');
+            });
+          })
+        );
+      } else {
+        const maxTag = document.createElement('div');
+        maxTag.className = 'flex items-center justify-center text-[10px] text-amber-300/80 bg-amber-950/50 rounded-lg border border-amber-500/25';
+        maxTag.textContent = 'نهایت ۱۰ نسل';
+        actions.appendChild(maxTag);
+      }
+
+      if (!isRoot) {
+        actions.appendChild(
+          createActionButton('حذف', 'bg-red-800/85 hover:bg-red-700 text-white', () => {
+            const hasDesc = node.children && node.children.length > 0;
+            openConfirm(
+              'حذف فرد',
+              hasDesc ? 'این فرد به همراه تمام فرزندان و نوه‌هایش حذف شود؟' : 'این فرد حذف شود؟',
+              () => {
+                deleteNodeById(appState.root, node.id);
+                saveState();
+                renderVisualTree();
+                showToast('حذف شد');
+              }
+            );
+          })
+        );
+      } else {
+        const rootTag = document.createElement('div');
+        rootTag.className = 'flex items-center justify-center text-[10px] text-amber-200/80 bg-amber-900/30 rounded-lg';
+        rootTag.textContent = 'سرشاخه';
+        actions.appendChild(rootTag);
+      }
+
+      mainCard.appendChild(actions);
+      coupleRow.appendChild(mainCard);
+
+      // در صورت وجود همسر: گره اسلیمی و کارت همسر در کنار فرد اصلی
+      if (node.spouse) {
+        const conn = document.createElement('div');
+        conn.className = 'marriage-connector';
+        const knot = document.createElement('div');
+        knot.className = 'marriage-knot';
+        conn.appendChild(knot);
+        coupleRow.appendChild(conn);
+
+        const spouseCard = document.createElement('div');
+        spouseCard.className = 'person-card spouse-card';
+
+        const sBadge = document.createElement('div');
+        sBadge.className = 'inline-block mx-auto mb-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-pink-500/20 text-pink-200 border border-pink-400/40';
+        sBadge.textContent = 'همسر';
+        spouseCard.appendChild(sBadge);
+
+        const sNameEl = document.createElement('div');
+        sNameEl.className = 'text-sm font-extrabold text-white min-h-[22px] leading-snug break-words';
+        sNameEl.textContent = node.spouse.name || '—';
+        spouseCard.appendChild(sNameEl);
+
+        const sNoteEl = document.createElement('div');
+        sNoteEl.className = 'text-[11px] text-pink-100/75 mt-1 min-h-[16px] leading-relaxed break-words';
+        sNoteEl.textContent = node.spouse.note || '';
+        spouseCard.appendChild(sNoteEl);
+
+        const sActions = document.createElement('div');
+        sActions.className = 'grid grid-cols-2 gap-1.5 mt-3 pt-2.5 border-t border-pink-500/20';
+
+        sActions.appendChild(
+          createActionButton('ویرایش', 'bg-sky-700/85 hover:bg-sky-600 text-white', () => {
+            openPersonModal('ویرایش مشخصات همسر', node.spouse.name, node.spouse.note, (newSName, newSNote) => {
+              node.spouse.name = newSName;
+              node.spouse.note = newSNote;
+              saveState();
+              renderVisualTree();
+              showToast('ذخیره شد');
+            });
+          })
+        );
+
+        sActions.appendChild(
+          createActionButton('حذف', 'bg-red-800/85 hover:bg-red-700 text-white', () => {
+            openConfirm('حذف همسر', 'کارت همسر حذف شود؟ (فرزندان باقی می‌مانند)', () => {
+              node.spouse = null;
+              saveState();
+              renderVisualTree();
+              showToast('همسر حذف شد');
+            });
+          })
+        );
+
+        spouseCard.appendChild(sActions);
+        coupleRow.appendChild(spouseCard);
+      }
+
+      nodeWrap.appendChild(coupleRow);
+
+      // فرزندان (از مرکز پیوند بین پدر و مادر منشعب می‌شوند)
+      if (node.children && node.children.length > 0) {
+        const stem = document.createElement('div');
+        stem.className = 'stem-down';
+        nodeWrap.appendChild(stem);
+
+        const childrenRow = document.createElement('div');
+        childrenRow.className = 'children-row';
+
+        node.children.forEach(child => {
+          const branch = document.createElement('div');
+          branch.className = 'child-branch';
+          branch.appendChild(buildVisualNode(child, generation + 1, false));
+          childrenRow.appendChild(branch);
+        });
+
+        nodeWrap.appendChild(childrenRow);
+      }
+
+      return nodeWrap;
+    }
+
+    /*************************************************************************
+     * ۳ تم رنگی اسلیمی برای خروجی PNG و SVG
+     *************************************************************************/
+    const POSTER_THEMES = {
+      royal: {
+        bgStart: '#000000',
+        bgEnd: '#0f0c06',
+        borderMain: '#d4af37',
+        borderSub: '#f3e5ab',
+        title: '#f3e5ab',
+        subtitle: '#cbb67d',
+        line: '#d4af37',
+        nodeBg: '#12100c',
+        spouseBg: '#171219',
+        nodeBorder: '#d4af37',
+        spouseBorder: '#e2c16a',
+        nodeName: '#ffffff',
+        nodeNote: '#d6c79c',
+        badgeBg: '#2b220c',
+        badgeText: '#f3e5ab'
+      },
+      azure: {
+        bgStart: '#060c1b',
+        bgEnd: '#0c1c38',
+        borderMain: '#e2bf58',
+        borderSub: '#93c5fd',
+        title: '#f5dfa0',
+        subtitle: '#a5c8eb',
+        line: '#d9b54f',
+        nodeBg: '#0c172e',
+        spouseBg: '#131d3a',
+        nodeBorder: '#e2bf58',
+        spouseBorder: '#93c5fd',
+        nodeName: '#f8fafc',
+        nodeNote: '#bfd6ed',
+        badgeBg: '#172d50',
+        badgeText: '#f5dfa0'
+      },
+      cream: {
+        bgStart: '#fcf8ef',
+        bgEnd: '#f1e7d2',
+        borderMain: '#0f766e',
+        borderSub: '#b8860b',
+        title: '#0f4c46',
+        subtitle: '#7c6222',
+        line: '#0f766e',
+        nodeBg: '#fffdf8',
+        spouseBg: '#f9f3e6',
+        nodeBorder: '#b8860b',
+        spouseBorder: '#0f766e',
+        nodeName: '#142624',
+        nodeNote: '#4b5563',
+        badgeBg: '#e6f4f1',
+        badgeText: '#0f766e'
+      }
+    };
+
+    /*************************************************************************
+     * محاسبه چیدمان دقیق خروجی با پشتیبانی از زوجین و انشعاب از مرکز پیوند
+     *************************************************************************/
+    const CARD_W = 190;
+    const CARD_H = 78;
+    const COUPLE_GAP = 34;
+    const H_GAP = 32;
+    const V_GAP = 84;
+
+    function computeExportLayout(root) {
+      function calcWidth(node, depth = 1) {
+        const unitW = node.spouse ? (CARD_W * 2 + COUPLE_GAP) : CARD_W;
+        node._unitW = unitW;
+        node._depth = depth;
+
+        const children = node.children || [];
+        if (children.length === 0) {
+          node._subW = unitW;
+          return unitW;
+        }
+        let sum = 0;
+        children.forEach((c, i) => {
+          sum += calcWidth(c, depth + 1);
+          if (i < children.length - 1) sum += H_GAP;
+        });
+        node._subW = Math.max(unitW, sum);
+        return node._subW;
+      }
+
+      const clone = JSON.parse(JSON.stringify(root));
+      const totalTreeW = calcWidth(clone, 1);
+
+      const cards = [];
+      const marriageLinks = [];
+      const edges = [];
+      let maxDepth = 1;
+
+      function assign(node, leftX, topY) {
+        const cx = leftX + node._subW / 2;
+        if (node._depth > maxDepth) maxDepth = node._depth;
+
+        if (node.spouse) {
+          const rightCardCenter = cx + (CARD_W + COUPLE_GAP) / 2;
+          const leftCardCenter = cx - (CARD_W + COUPLE_GAP) / 2;
+
+          cards.push({
+            cx: rightCardCenter, y: topY,
+            name: (node.name || '').trim(),
+            note: (node.note || '').trim(),
+            depth: node._depth, isSpouse: false
+          });
+          cards.push({
+            cx: leftCardCenter, y: topY,
+            name: (node.spouse.name || '').trim(),
+            note: (node.spouse.note || '').trim(),
+            depth: node._depth, isSpouse: true
+          });
+
+          marriageLinks.push({
+            x1: leftCardCenter + CARD_W / 2,
+            x2: rightCardCenter - CARD_W / 2,
+            y: topY + CARD_H / 2,
+            midX: cx
+          });
+        } else {
+          cards.push({
+            cx, y: topY,
+            name: (node.name || '').trim(),
+            note: (node.note || '').trim(),
+            depth: node._depth, isSpouse: false
+          });
+        }
+
+        const children = node.children || [];
+        if (children.length > 0) {
+          let sumChildren = 0;
+          children.forEach((c, i) => {
+            sumChildren += c._subW + (i < children.length - 1 ? H_GAP : 0);
+          });
+          let cursorRight = cx + sumChildren / 2;
+          const nextY = topY + CARD_H + V_GAP;
+
+          // نقطه شروع انشعاب دقیقاً از وسط پیوند زوجین
+          const originY = node.spouse ? (topY + CARD_H / 2) : (topY + CARD_H);
+
+          children.forEach(child => {
+            const cLeft = cursorRight - child._subW;
+            const cCx = cLeft + child._subW / 2;
+            edges.push({ x1: cx, y1: originY, x2: cCx, y2: nextY, hasSpouse: !!node.spouse });
+            assign(child, cLeft, nextY);
+            cursorRight -= (child._subW + H_GAP);
+          });
+        }
+      }
+
+      const PAD_X = 110;
+      const HEADER_H = 200;
+      const FOOTER_H = 95;
+
+      assign(clone, PAD_X, HEADER_H);
+
+      const width = Math.max(1180, totalTreeW + PAD_X * 2);
+      const offsetX = (width - totalTreeW) / 2 - PAD_X;
+
+      cards.forEach(c => { c.cx += offsetX; });
+      marriageLinks.forEach(m => { m.x1 += offsetX; m.x2 += offsetX; m.midX += offsetX; });
+      edges.forEach(e => { e.x1 += offsetX; e.x2 += offsetX; });
+
+      const height = HEADER_H + maxDepth * CARD_H + Math.max(0, maxDepth - 1) * V_GAP + FOOTER_H;
+      return { width, height, cards, marriageLinks, edges, maxDepth };
+    }
+
+    function truncateText(text, max) {
+      if (!text) return '';
+      return text.length > max ? text.slice(0, max - 1) + '…' : text;
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawEslimiCorner(ctx, x, y, sx, sy, theme) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(sx, sy);
+      ctx.strokeStyle = theme.borderMain;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(105, 0);
+      ctx.moveTo(0, 0); ctx.lineTo(0, 105);
+      ctx.stroke();
+
+      ctx.strokeStyle = theme.borderSub;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(14, 14); ctx.lineTo(82, 14);
+      ctx.moveTo(14, 14); ctx.lineTo(14, 82);
+      ctx.stroke();
+
+      ctx.strokeStyle = theme.borderMain;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(94, 12);
+      ctx.bezierCurveTo(58, 12, 48, 46, 20, 46);
+      ctx.bezierCurveTo(46, 46, 12, 58, 12, 94);
+      ctx.stroke();
+
+      ctx.fillStyle = theme.borderSub;
+      ctx.beginPath(); ctx.arc(25, 25, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    let lastLayout = null;
+
+    async function renderExportCanvas() {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+
+      const theme = POSTER_THEMES[appState.theme] || POSTER_THEMES.royal;
+      const layout = computeExportLayout(appState.root);
+      lastLayout = layout;
+
+      const canvas = document.getElementById('export-canvas');
+      const dpr = layout.width > 2600 ? 1.5 : 2;
+      canvas.width = Math.round(layout.width * dpr);
+      canvas.height = Math.round(layout.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, layout.height);
+      bgGrad.addColorStop(0, theme.bgStart);
+      bgGrad.addColorStop(1, theme.bgEnd);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, layout.width, layout.height);
+
+      // قاب اسلیمی دوخطی
+      ctx.strokeStyle = theme.borderMain;
+      ctx.lineWidth = 4;
+      roundRectPath(ctx, 22, 22, layout.width - 44, layout.height - 44, 22);
+      ctx.stroke();
+
+      ctx.strokeStyle = theme.borderSub;
+      ctx.lineWidth = 1.4;
+      roundRectPath(ctx, 36, 36, layout.width - 72, layout.height - 72, 16);
+      ctx.stroke();
+
+      drawEslimiCorner(ctx, 26, 26, 1, 1, theme);
+      drawEslimiCorner(ctx, layout.width - 26, 26, -1, 1, theme);
+      drawEslimiCorner(ctx, 26, layout.height - 26, 1, -1, theme);
+      drawEslimiCorner(ctx, layout.width - 26, layout.height - 26, -1, -1, theme);
+
+      // تیتر و زیرتیتر
+      ctx.fillStyle = theme.title;
+      ctx.font = '800 36px "Vazirmatn", Tahoma, sans-serif';
+      ctx.fillText(appState.title.trim() || 'شجره‌نامه خانوادگی', layout.width / 2, 108);
+
+      ctx.fillStyle = theme.subtitle;
+      ctx.font = '500 15px "Vazirmatn", Tahoma, sans-serif';
+      const stats = getTreeStats(appState.root);
+      ctx.fillText(`${toFaNum(stats.count)} نفر • ${toFaNum(stats.maxDepth)} نسل`, layout.width / 2, 148);
+
+      // خطوط انشعاب به فرزندان (از مرکز پیوند زوجین)
+      ctx.strokeStyle = theme.line;
+      ctx.lineWidth = 2.4;
+      layout.edges.forEach(e => {
+        const dropY = e.y2 - 36;
+        ctx.beginPath();
+        ctx.moveTo(e.x1, e.y1);
+        ctx.lineTo(e.x1, dropY);
+        ctx.lineTo(e.x2, dropY);
+        ctx.lineTo(e.x2, e.y2);
+        ctx.stroke();
+      });
+
+      // خطوط و گره اسلیمی ازدواج بین زوجین
+      layout.marriageLinks.forEach(m => {
+        ctx.strokeStyle = theme.borderMain;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(m.x1, m.y);
+        ctx.lineTo(m.x2, m.y);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(m.midX, m.y);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = theme.badgeBg;
+        ctx.strokeStyle = theme.borderSub;
+        ctx.lineWidth = 2;
+        ctx.fillRect(-7, -7, 14, 14);
+        ctx.strokeRect(-7, -7, 14, 14);
+        ctx.restore();
+      });
+
+      // کارت‌های افراد و همسران
+      layout.cards.forEach(c => {
+        const left = c.cx - CARD_W / 2;
+        const top = c.y;
+
+        ctx.fillStyle = c.isSpouse ? theme.spouseBg : theme.nodeBg;
+        roundRectPath(ctx, left, top, CARD_W, CARD_H, 14);
+        ctx.fill();
+
+        ctx.strokeStyle = c.isSpouse ? theme.spouseBorder : theme.nodeBorder;
+        ctx.lineWidth = c.depth === 1 ? 2.6 : 1.8;
+        roundRectPath(ctx, left, top, CARD_W, CARD_H, 14);
+        ctx.stroke();
+
+        // برچسب نسل یا همسر
+        ctx.fillStyle = theme.badgeBg;
+        roundRectPath(ctx, c.cx - 28, top - 9, 56, 18, 9);
+        ctx.fill();
+        ctx.strokeStyle = c.isSpouse ? theme.spouseBorder : theme.nodeBorder;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = theme.badgeText;
+        ctx.font = '700 10px "Vazirmatn", Tahoma, sans-serif';
+        ctx.fillText(c.isSpouse ? 'همسر' : `نسل ${toFaNum(c.depth)}`, c.cx, top);
+
+        ctx.fillStyle = theme.nodeName;
+        ctx.font = '700 15px "Vazirmatn", Tahoma, sans-serif';
+        const nameY = c.note ? top + 31 : top + 43;
+        if (c.name) ctx.fillText(truncateText(c.name, 22), c.cx, nameY);
+
+        if (c.note) {
+          ctx.fillStyle = theme.nodeNote;
+          ctx.font = '400 11.5px "Vazirmatn", Tahoma, sans-serif';
+          ctx.fillText(truncateText(c.note, 28), c.cx, top + 56);
+        }
+      });
+    }
+
+    /*************************************************************************
+     * خروجی فایل برداری SVG
+     *************************************************************************/
+    function escapeXml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function generateSvgString() {
+      const theme = POSTER_THEMES[appState.theme] || POSTER_THEMES.royal;
+      const layout = lastLayout || computeExportLayout(appState.root);
+      const { width, height, cards, marriageLinks, edges } = layout;
+      const stats = getTreeStats(appState.root);
+
+      const cornerSvg = (tx, ty, sx, sy) => `
+        <g transform="translate(${tx},${ty}) scale(${sx},${sy})">
+          <path d="M0 0 H105 M0 0 V105" stroke="${theme.borderMain}" stroke-width="2.6" fill="none"/>
+          <path d="M14 14 H82 M14 14 V82" stroke="${theme.borderSub}" stroke-width="1.4" fill="none"/>
+          <path d="M94 12 C58 12, 48 46, 20 46 C46 46, 12 58, 12 94" stroke="${theme.borderMain}" stroke-width="2" fill="none"/>
+          <circle cx="25" cy="25" r="6.5" fill="${theme.borderSub}"/>
+        </g>`;
+
+      const edgesSvg = edges.map(e => {
+        const dropY = e.y2 - 36;
+        return `<path d="M ${e.x1} ${e.y1} L ${e.x1} ${dropY} L ${e.x2} ${dropY} L ${e.x2} ${e.y2}" stroke="${theme.line}" stroke-width="2.4" fill="none"/>`;
+      }).join('\n');
+
+      const marriageSvg = marriageLinks.map(m => `
+        <g>
+          <line x1="${m.x1}" y1="${m.y}" x2="${m.x2}" y2="${m.y}" stroke="${theme.borderMain}" stroke-width="2.8"/>
+          <rect x="${m.midX - 7}" y="${m.y - 7}" width="14" height="14" transform="rotate(45 ${m.midX} ${m.y})" fill="${theme.badgeBg}" stroke="${theme.borderSub}" stroke-width="2"/>
+        </g>`).join('\n');
+
+      const cardsSvg = cards.map(c => {
+        const left = c.cx - CARD_W / 2;
+        const nameY = c.note ? c.y + 33 : c.y + 45;
+        return `
+        <g>
+          <rect x="${left}" y="${c.y}" width="${CARD_W}" height="${CARD_H}" rx="14" fill="${c.isSpouse ? theme.spouseBg : theme.nodeBg}" stroke="${c.isSpouse ? theme.spouseBorder : theme.nodeBorder}" stroke-width="${c.depth === 1 ? 2.6 : 1.8}"/>
+          <rect x="${c.cx - 28}" y="${c.y - 9}" width="56" height="18" rx="9" fill="${theme.badgeBg}" stroke="${c.isSpouse ? theme.spouseBorder : theme.nodeBorder}" stroke-width="1"/>
+          <text x="${c.cx}" y="${c.y + 4}" text-anchor="middle" fill="${theme.badgeText}" font-family="Vazirmatn, Tahoma, sans-serif" font-size="10" font-weight="700">${c.isSpouse ? 'همسر' : 'نسل ' + toFaNum(c.depth)}</text>
+          ${c.name ? `<text x="${c.cx}" y="${nameY}" text-anchor="middle" fill="${theme.nodeName}" font-family="Vazirmatn, Tahoma, sans-serif" font-size="15" font-weight="700">${escapeXml(truncateText(c.name, 22))}</text>` : ''}
+          ${c.note ? `<text x="${c.cx}" y="${c.y + 58}" text-anchor="middle" fill="${theme.nodeNote}" font-family="Vazirmatn, Tahoma, sans-serif" font-size="11.5">${escapeXml(truncateText(c.note, 28))}</text>` : ''}
+        </g>`;
+      }).join('\n');
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" direction="rtl">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${theme.bgStart}"/>
+      <stop offset="100%" stop-color="${theme.bgEnd}"/>
+    </linearGradient>
+  </defs>
+  <rect width="${width}" height="${height}" fill="url(#bgGrad)"/>
+  <rect x="22" y="22" width="${width - 44}" height="${height - 44}" rx="22" fill="none" stroke="${theme.borderMain}" stroke-width="4"/>
+  <rect x="36" y="36" width="${width - 72}" height="${height - 72}" rx="16" fill="none" stroke="${theme.borderSub}" stroke-width="1.4"/>
+  ${cornerSvg(26, 26, 1, 1)}
+  ${cornerSvg(width - 26, 26, -1, 1)}
+  ${cornerSvg(26, height - 26, 1, -1)}
+  ${cornerSvg(width - 26, height - 26, -1, -1)}
+  <text x="${width / 2}" y="112" text-anchor="middle" fill="${theme.title}" font-family="Vazirmatn, Tahoma, sans-serif" font-size="36" font-weight="800">${escapeXml(appState.title.trim() || 'شجره‌نامه خانوادگی')}</text>
+  <text x="${width / 2}" y="150" text-anchor="middle" fill="${theme.subtitle}" font-family="Vazirmatn, Tahoma, sans-serif" font-size="15">${toFaNum(stats.count)} نفر • ${toFaNum(stats.maxDepth)} نسل</text>
+  ${edgesSvg}
+  ${marriageSvg}
+  ${cardsSvg}
+</svg>`;
+    }
+
+    function downloadPng() {
+      const canvas = document.getElementById('export-canvas');
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png', 1.0);
+      a.download = 'shajarenameh.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('عکس شجره‌نامه ذخیره شد');
+    }
+
+    function downloadSvg() {
+      const svg = generateSvgString();
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'shajarenameh.svg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('فایل SVG ذخیره شد');
+    }
+
+    function updateZoom(delta) {
+      currentZoom = Math.min(1.5, Math.max(0.45, Math.round((currentZoom + delta) * 100) / 100));
+      document.getElementById('tree-scale-stage').style.transform = `scale(${currentZoom})`;
+      document.getElementById('zoom-label').textContent = `${toFaNum(Math.round(currentZoom * 100))}٪`;
+    }
+
+    function initEvents() {
+      const titleInput = document.getElementById('poster-title');
+      const themeSelect = document.getElementById('poster-theme');
+
+      titleInput.value = appState.title;
+      themeSelect.value = appState.theme;
+
+      titleInput.addEventListener('input', (e) => {
+        appState.title = e.target.value;
+        saveState();
+      });
+
+      themeSelect.addEventListener('change', (e) => {
+        appState.theme = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => updateZoom(0.1));
+      document.getElementById('btn-zoom-out').addEventListener('click', () => updateZoom(-0.1));
+
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        openConfirm('پاک کردن همه', 'تمام نام‌ها و شاخه‌ها پاک می‌شوند و صفحه دوباره خالی می‌شود. ادامه می‌دهید؟', () => {
+          appState.title = '';
+          appState.root = createEmptyPerson();
+          titleInput.value = '';
+          saveState();
+          renderVisualTree();
+          showToast('همه چیز پاک شد');
+        });
+      });
+
+      document.getElementById('btn-export-png').addEventListener('click', async () => {
+        document.getElementById('export-modal').classList.remove('hidden');
+        await renderExportCanvas();
+      });
+
+      document.getElementById('btn-export-svg').addEventListener('click', () => {
+        downloadSvg();
+      });
+
+      document.getElementById('btn-close-export').addEventListener('click', () => {
+        document.getElementById('export-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-download-png-confirm').addEventListener('click', downloadPng);
+      document.getElementById('btn-download-svg-confirm').addEventListener('click', downloadSvg);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initEvents();
+      renderVisualTree();
+    });
+  </script>
+</body>
+</html>
+```
